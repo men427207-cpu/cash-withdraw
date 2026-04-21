@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model DailySession {
+  id              Int           @id @default(autoincrement())
+  date            String        @unique // "YYYY-MM-DD"
+  initialCash     Float         @default(0)
+  initialInstaPay Float         @default(0)
+  initialVodafone Float         @default(0)
+  initialFawry    Float         @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  transactions    Transaction[]
+}
+
+model Transaction {
+  id            Int          @id @default(autoincrement())
+  type          String       // "withdrawal" | "deposit" | "transfer"
+  amount        Float
+  fee           Float        @default(0)
+  paymentMethod String       // "cash" | "instapay" | "vodafone" | "fawry"
+  toMethod      String?      // Only for transfers
+  note          String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  sessionId     Int
+  session       DailySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model CustomerAccount {
+  id            Int                  @id @default(autoincrement())
+  fullName      String
+  phoneNumber   String               @unique
+  balanceStatus String?              // legacy field retained for migration safety
+  balanceAmount Float?               @default(0)
+  notes         String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  transactions  CustomerTransaction[]
+}
+
+model CustomerTransaction {
+  id                 Int            @id @default(autoincrement())
+  customerAccountId   Int
+  type               String
+  amount             Float
+  note               String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  customerAccount    CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Cascade)
+
+  @@index([customerAccountId, createdAt])
+}

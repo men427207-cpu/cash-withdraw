@@ -1,0 +1,16 @@
+{
+  "name": "fawry-cash-management",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "start": "npm run build --prefix client && concurrently \"npm run start --prefix server\" \"npm run preview --prefix client\"",
+    "client": "npm run dev --prefix client",
+    "server": "npm run dev --prefix server",
+    "db:migrate": "npm run migrate --prefix server",
+    "db:studio": "npm run studio --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
